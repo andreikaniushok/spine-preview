@@ -85,3 +85,9 @@ export interface AnimationTrack {
 
 /** Upper bound so the track list stays usable in the side panel. */
 export const MAX_ANIMATION_TRACKS = 8;
+
+/** Playhead position for the playback timeline. Times are in seconds. */
+export interface PlaybackProgress {
+  time: number;
+  duration: number;
+}

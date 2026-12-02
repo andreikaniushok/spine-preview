@@ -12,6 +12,7 @@ import type {
   BenchmarkUiState,
   PerformanceSnapshot,
   PlaybackMode,
+  PlaybackProgress,
   SpineModel,
   TrackMix,
 } from "../types";
@@ -45,6 +46,22 @@ const rendererBackgroundByTheme = {
 } as const;
 /** Slower emits = fewer React re-renders while analytics tables are mounted. */
 const METRICS_EMIT_INTERVAL_MS = 250;
+const PLAYBACK_EMIT_INTERVAL_MS = 100;
+const EMPTY_PLAYBACK: PlaybackProgress = { time: 0, duration: 0 };
+
+function isShortcutTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) {
+    return false;
+  }
+  if (target.isContentEditable) {
+    return true;
+  }
+  const tag = target.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") {
+    return true;
+  }
+  return Boolean(target.closest("button, a, [role='slider'], [role='combobox'], [role='listbox']"));
+}
 
 function getPersistedState(): PersistedState {
   const fallback: PersistedState = { speed: 1, mode: "loop", theme: "dark" };
@@ -69,6 +86,10 @@ export function useSpinePreview() {
   const metricsRef = useRef<PerformanceMonitor | null>(null);
   const benchmarkRunnerRef = useRef(new BenchmarkRunner());
   const metricsEmitRef = useRef(0);
+  const playbackEmitRef = useRef(0);
+  const playbackRef = useRef<PlaybackProgress>(EMPTY_PLAYBACK);
+  const playbackListenersRef = useRef(new Set<() => void>());
+  const seekingRef = useRef(false);
 
   const [models, setModels] = useState<SpineModel[]>([]);
   const [activeModel, setActiveModel] = useState<SpineModel | null>(null);
@@ -163,6 +184,27 @@ export function useSpinePreview() {
 
   const liveDrawCalls = atlasReport?.renderPasses?.estimatedDrawCalls ?? null;
 
+  const publishPlayback = useCallback((next: PlaybackProgress) => {
+    const time = Math.round(next.time * 100) / 100;
+    const prev = playbackRef.current;
+    if (prev.time === time && prev.duration === next.duration) {
+      return;
+    }
+    playbackRef.current = { time, duration: next.duration };
+    playbackListenersRef.current.forEach((listener) => listener());
+  }, []);
+
+  const subscribePlayback = useCallback((listener: () => void) => {
+    playbackListenersRef.current.add(listener);
+    return () => {
+      playbackListenersRef.current.delete(listener);
+    };
+  }, []);
+
+  const getPlayback = useCallback(() => playbackRef.current, []);
+  const publishPlaybackRef = useRef(publishPlayback);
+  publishPlaybackRef.current = publishPlayback;
+
   useEffect(() => {
     animationRef.current?.setSpeed(speed);
   }, [speed]);
@@ -210,6 +252,13 @@ export function useSpinePreview() {
           metricsEmitRef.current = now;
           setMetrics(monitor.getSnapshot());
         }
+        if (!seekingRef.current && now - playbackEmitRef.current > PLAYBACK_EMIT_INTERVAL_MS) {
+          playbackEmitRef.current = now;
+          const progress = animationRef.current?.getProgress();
+          if (progress) {
+            publishPlaybackRef.current(progress);
+          }
+        }
 
         const tickResult = benchmarkRunnerRef.current.tick(sample);
         if (tickResult.kind === "running" && tickResult.shouldEmitProgress) {
@@ -239,6 +288,7 @@ export function useSpinePreview() {
       setTracks([]);
       setActiveTrackId(null);
       setActiveAnimation(null);
+      publishPlayback(EMPTY_PLAYBACK);
       return;
     }
     const nextTracks = animation.tracks;
@@ -247,7 +297,8 @@ export function useSpinePreview() {
     const active = nextTracks.find((track) => track.id === animation.activeTrackId);
     setActiveAnimation(active?.animation ?? null);
     setPaused(animation.state.paused);
-  }, []);
+    publishPlayback(animation.getProgress());
+  }, [publishPlayback]);
 
   const bindModel = useCallback(
     (model: SpineModel | null) => {
@@ -375,15 +426,37 @@ export function useSpinePreview() {
     syncPlayback();
   }, [syncPlayback]);
 
-  const setPlaybackMode = useCallback((nextMode: PlaybackMode) => {
-    animationRef.current?.setMode(nextMode);
-    setModeState(nextMode);
+  const seekPlayback = useCallback((time: number) => {
+    const animation = animationRef.current;
+    if (!animation) {
+      return;
+    }
+    seekingRef.current = true;
+    animation.seek(time);
   }, []);
+
+  const endSeekPlayback = useCallback(() => {
+    const animation = animationRef.current;
+    seekingRef.current = false;
+    if (!animation) {
+      return;
+    }
+    animation.finishSeek();
+    publishPlayback(animation.getProgress());
+  }, [publishPlayback]);
+
+  const setPlaybackMode = useCallback((nextMode: PlaybackMode) => {
+    const animation = animationRef.current;
+    animation?.setMode(nextMode);
+    setModeState(nextMode);
+    if (animation) {
+      publishPlayback(animation.getProgress());
+    }
+  }, [publishPlayback]);
 
   const changeSpeed = useCallback((nextSpeed: number) => {
     animationRef.current?.setSpeed(nextSpeed);
     setSpeed(nextSpeed);
-    setPaused(false);
   }, []);
 
   const togglePause = useCallback(() => {
@@ -469,6 +542,9 @@ export function useSpinePreview() {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      if (isShortcutTarget(event.target)) {
+        return;
+      }
       if (event.code === "Space") {
         event.preventDefault();
         togglePause();
@@ -485,6 +561,8 @@ export function useSpinePreview() {
   const controls = useMemo(
     () => ({
       hostRef,
+      subscribePlayback,
+      getPlayback,
       viewModel: {
         models,
         activeModel,
@@ -520,6 +598,8 @@ export function useSpinePreview() {
         setPlaybackMode,
         changeSpeed,
         togglePause,
+        seekPlayback,
+        endSeekPlayback,
         reset,
         setSkin,
         setModelAlpha,
@@ -554,6 +634,8 @@ export function useSpinePreview() {
       stressCount,
       liveDrawCalls,
       atlasReport,
+      subscribePlayback,
+      getPlayback,
       loadFiles,
       selectModel,
       removeModel,
@@ -566,6 +648,8 @@ export function useSpinePreview() {
       setPlaybackMode,
       changeSpeed,
       togglePause,
+      seekPlayback,
+      endSeekPlayback,
       reset,
       setSkin,
       setModelAlpha,

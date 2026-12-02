@@ -54,6 +54,7 @@ export const plMessages: Record<MessageKey, string> = {
   "notice.benchmark_started":
     "Benchmark wystartował: {{count}} szkielet(ów), {{seconds}} s.",
   "notice.benchmark_need_model": "Wczytaj szkielet przed uruchomieniem benchmarku.",
+  "control.player_locked": "Najpierw wybierz animację.",
 
   "control.assets": "Zasoby",
   "control.title": "Podgląd Spine",
@@ -87,6 +88,7 @@ export const plMessages: Record<MessageKey, string> = {
   "control.track_empty": "Pusto",
   "control.track_additive": "Addytywnie",
   "control.playback": "Odtwarzanie",
+  "control.progress": "Postęp",
   "control.play": "Odtwórz",
   "control.pause": "Pauza",
   "control.reset": "Reset",

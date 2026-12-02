@@ -8,5 +8,6 @@ export type {
   PlaybackMode,
   TrackMix,
   AnimationTrack,
+  PlaybackProgress,
 } from "./spine";
 export { MAX_ANIMATION_TRACKS } from "./spine";
