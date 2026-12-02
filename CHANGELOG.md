@@ -2,6 +2,10 @@
 
 Internal project log. Newest first.
 
+## 0.3.1 — 2026-12-02
+
+- Dropping a folder loads the Spine files inside it
+
 ## 0.3.0 — 2026-12-02
 
 - Playback bar on the scene footer: scrub, pause, and resume
