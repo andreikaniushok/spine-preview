@@ -1,19 +1,9 @@
-import AddIcon from "@mui/icons-material/Add";
-import CloseIcon from "@mui/icons-material/Close";
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import PauseIcon from "@mui/icons-material/Pause";
-import PlayArrowIcon from "@mui/icons-material/PlayArrow";
-import RestartAltIcon from "@mui/icons-material/RestartAlt";
 import {
-  Accordion,
-  AccordionDetails,
-  AccordionSummary,
   Box,
   Button,
   Checkbox,
   FormControl,
   FormControlLabel,
-  IconButton,
   InputLabel,
   List,
   ListItemButton,
@@ -23,12 +13,10 @@ import {
   Select,
   Slider,
   Stack,
-  ToggleButton,
-  ToggleButtonGroup,
   Typography,
 } from "@mui/material";
 import { useI18n } from "../i18n/useI18n";
-import { MAX_ANIMATION_TRACKS, type AnimationTrack, type PlaybackMode, type SpineModel, type TrackMix } from "../types";
+import { type AnimationTrack, type SpineModel } from "../types";
 
 interface ControlPanelProps {
   models: SpineModel[];
@@ -36,30 +24,16 @@ interface ControlPanelProps {
   activeAnimation: string | null;
   animationTracks: AnimationTrack[];
   activeTrackId: string | null;
-  speed: number;
-  mode: PlaybackMode;
-  paused: boolean;
   selectedSkin: string;
   alpha: number;
   debugBones: boolean;
   onModelSelect: (id: string) => void;
   onModelRemove: (id: string) => void;
   onAnimationPlay: (name: string) => void;
-  onTrackSelect: (trackId: string) => void;
-  onTrackAnimation: (trackId: string, animation: string | null) => void;
-  onTrackMix: (trackId: string, mix: TrackMix) => void;
-  onAddTrack: () => void;
-  onRemoveTrack: (trackId: string) => void;
-  onSpeedChange: (value: number) => void;
-  onModeChange: (value: PlaybackMode) => void;
-  onPauseToggle: () => void;
-  onReset: () => void;
   onSkinChange: (name: string) => void;
   onAlphaChange: (value: number) => void;
   onDebugToggle: (value: boolean) => void;
 }
-
-const speedPreset = [0.5, 1, 1.5, 2];
 
 export function ControlPanel(props: ControlPanelProps) {
   const {
@@ -68,24 +42,12 @@ export function ControlPanel(props: ControlPanelProps) {
     activeAnimation,
     animationTracks,
     activeTrackId,
-    speed,
-    mode,
-    paused,
     selectedSkin,
     alpha,
     debugBones,
     onModelSelect,
     onModelRemove,
     onAnimationPlay,
-    onTrackSelect,
-    onTrackAnimation,
-    onTrackMix,
-    onAddTrack,
-    onRemoveTrack,
-    onSpeedChange,
-    onModeChange,
-    onPauseToggle,
-    onReset,
     onSkinChange,
     onAlphaChange,
     onDebugToggle,
@@ -95,16 +57,10 @@ export function ControlPanel(props: ControlPanelProps) {
   const animations = activeModel?.animations ?? [];
   const hasModel = activeModel !== null;
   const skins = activeModel?.skins ?? [];
-  const shownTracks: AnimationTrack[] =
-    animationTracks.length > 0
-      ? animationTracks
-      : [{ id: "pending", animation: null, mix: "replace" }];
   const activeTrackIndex = Math.max(
     0,
     animationTracks.findIndex((track) => track.id === activeTrackId),
   );
-  const canAddTrack =
-    hasModel && animationTracks.length > 0 && animationTracks.length < MAX_ANIMATION_TRACKS;
 
   return (
     <Paper
@@ -270,74 +226,6 @@ export function ControlPanel(props: ControlPanelProps) {
       </Stack>
 
       <Stack spacing={1.5}>
-        <Typography variant="subtitle2">{t("control.playback")}</Typography>
-        <Stack direction="row" spacing={1}>
-          <Button
-            fullWidth
-            variant="contained"
-            disabled={!hasModel}
-            startIcon={paused ? <PlayArrowIcon aria-hidden /> : <PauseIcon aria-hidden />}
-            onClick={onPauseToggle}
-            sx={{ minHeight: 44 }}
-          >
-            {paused ? t("control.play") : t("control.pause")}
-          </Button>
-          <Button
-            fullWidth
-            disabled={!hasModel}
-            startIcon={<RestartAltIcon aria-hidden />}
-            onClick={onReset}
-            sx={{ minHeight: 44 }}
-          >
-            {t("control.reset")}
-          </Button>
-        </Stack>
-        <Box>
-          <Typography variant="subtitle2" id="mode-label" sx={{ mb: 1 }}>
-            {t("control.mode")}
-          </Typography>
-          <ToggleButtonGroup
-            exclusive
-            fullWidth
-            disabled={!hasModel}
-            value={mode}
-            aria-labelledby="mode-label"
-            onChange={(_, value: PlaybackMode | null) => {
-              if (value) onModeChange(value);
-            }}
-          >
-            <ToggleButton value="loop" sx={{ flex: 1 }}>
-              {t("control.loop")}
-            </ToggleButton>
-            <ToggleButton value="once" sx={{ flex: 1 }}>
-              {t("control.once")}
-            </ToggleButton>
-          </ToggleButtonGroup>
-        </Box>
-        <Box>
-          <Typography variant="subtitle2" id="speed-label" sx={{ mb: 1 }}>
-            {t("control.speed")}
-          </Typography>
-          <ToggleButtonGroup
-            exclusive
-            fullWidth
-            disabled={!hasModel}
-            value={String(speed)}
-            aria-labelledby="speed-label"
-            onChange={(_, value: string | null) => {
-              if (value) onSpeedChange(Number(value));
-            }}
-          >
-            {speedPreset.map((item) => (
-              <ToggleButton key={item} value={String(item)} sx={{ flex: 1, px: 0.5 }}>
-                {item}x
-              </ToggleButton>
-            ))}
-          </ToggleButtonGroup>
-        </Box>
-      </Stack>
-
-      <Stack spacing={1.5}>
         <Typography variant="subtitle2">{t("control.appearance")}</Typography>
         <FormControl fullWidth size="small" disabled={!hasModel || skins.length === 0}>
           <InputLabel id="skin-label">{t("control.skin")}</InputLabel>
@@ -387,118 +275,6 @@ export function ControlPanel(props: ControlPanelProps) {
         />
       </Stack>
 
-      <Accordion
-        disableGutters
-        elevation={0}
-        sx={{
-          bgcolor: "transparent",
-          backgroundImage: "none",
-          boxShadow: "none",
-          "&:before": { display: "none" },
-        }}
-      >
-        <AccordionSummary
-          expandIcon={<ExpandMoreIcon />}
-          aria-controls="animation-tracks-content"
-          id="animation-tracks-header"
-          sx={{
-            px: 0,
-            minHeight: 44,
-            "& .MuiAccordionSummary-content": { my: 0.5 },
-          }}
-        >
-          <Typography variant="subtitle2">{t("control.tracks")}</Typography>
-        </AccordionSummary>
-        <AccordionDetails id="animation-tracks-content" sx={{ px: 0, pt: 0 }}>
-          <Stack spacing={1}>
-            <Typography variant="caption" color="text.secondary">
-              {t("control.tracks_hint")}
-            </Typography>
-            {shownTracks.map((track, index) => {
-              const isActive = hasModel && track.id === activeTrackId;
-              const selectedAnimation = animations.includes(track.animation ?? "") ? (track.animation ?? "") : "";
-              return (
-                <Box
-                  key={track.id}
-                  sx={{
-                    border: 1,
-                    borderColor: isActive ? "primary.main" : "divider",
-                    borderRadius: 1,
-                    p: 1,
-                  }}
-                >
-                  <Stack direction="row" sx={{ alignItems: "center", justifyContent: "space-between", mb: 0.75 }}>
-                    <Button
-                      size="small"
-                      variant={isActive ? "contained" : "text"}
-                      disabled={!hasModel}
-                      aria-pressed={isActive}
-                      onClick={() => onTrackSelect(track.id)}
-                      sx={{ minHeight: 44, px: 1.25 }}
-                    >
-                      {t("control.track_label", { index })}
-                    </Button>
-                    <IconButton
-                      aria-label={t("control.remove_track", { index })}
-                      disabled={!hasModel || animationTracks.length < 2}
-                      onClick={() => onRemoveTrack(track.id)}
-                      sx={{ width: 44, height: 44 }}
-                    >
-                      <CloseIcon fontSize="small" />
-                    </IconButton>
-                  </Stack>
-                  <FormControl fullWidth size="small" disabled={!hasModel || animations.length === 0}>
-                    <InputLabel id={`track-${track.id}-label`}>{t("control.select_animation")}</InputLabel>
-                    <Select
-                      labelId={`track-${track.id}-label`}
-                      label={t("control.select_animation")}
-                      value={selectedAnimation}
-                      onChange={(event) => {
-                        const name = event.target.value;
-                        onTrackAnimation(track.id, name || null);
-                      }}
-                    >
-                      <MenuItem value="">
-                        <em>{t("control.track_empty")}</em>
-                      </MenuItem>
-                      {animations.map((name) => (
-                        <MenuItem key={name} value={name} sx={{ whiteSpace: "normal" }}>
-                          {name}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  </FormControl>
-                  {index > 0 ? (
-                    <FormControlLabel
-                      disabled={!hasModel}
-                      sx={{ m: 0, mt: 0.5 }}
-                      control={
-                        <Checkbox
-                          size="small"
-                          checked={track.mix === "add"}
-                          onChange={(event) => onTrackMix(track.id, event.target.checked ? "add" : "replace")}
-                          slotProps={{ input: { "aria-label": t("control.track_additive") } }}
-                        />
-                      }
-                      label={t("control.track_additive")}
-                    />
-                  ) : null}
-                </Box>
-              );
-            })}
-            <Button
-              fullWidth
-              variant="outlined"
-              startIcon={<AddIcon aria-hidden />}
-              disabled={!canAddTrack}
-              onClick={onAddTrack}
-              sx={{ minHeight: 44 }}
-            >
-              {t("control.add_track")}
-            </Button>
-          </Stack>
-        </AccordionDetails>
-      </Accordion>
     </Paper>
   );
 }

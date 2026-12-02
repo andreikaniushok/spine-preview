@@ -4,7 +4,7 @@ import { Alert, Box, Button, IconButton, Paper, Snackbar, Stack, Tooltip, Typogr
 import { useEffect, useRef, useState } from "react";
 import { useI18n } from "../i18n/useI18n";
 import { useSpinePreview } from "../hooks";
-import { AppHeader, ControlPanel, PerformanceReportPanel } from "../ui";
+import { AppHeader, ControlPanel, PerformanceReportPanel, PlaybackBar } from "../ui";
 import { AppThemeProvider } from "../ui/theme";
 
 function App() {
@@ -77,24 +77,12 @@ function App() {
           activeAnimation={vm.activeAnimation}
           animationTracks={vm.animationTracks}
           activeTrackId={vm.activeTrackId}
-          speed={vm.speed}
-          mode={vm.mode}
-          paused={vm.paused}
           selectedSkin={vm.selectedSkin}
           alpha={vm.alpha}
           debugBones={vm.debugBones}
           onModelSelect={preview.actions.selectModel}
           onModelRemove={preview.actions.removeModel}
           onAnimationPlay={preview.actions.playAnimation}
-          onTrackSelect={preview.actions.selectAnimationTrack}
-          onTrackAnimation={preview.actions.setTrackAnimation}
-          onTrackMix={preview.actions.setTrackMix}
-          onAddTrack={preview.actions.addAnimationTrack}
-          onRemoveTrack={preview.actions.removeAnimationTrack}
-          onSpeedChange={preview.actions.changeSpeed}
-          onModeChange={preview.actions.setPlaybackMode}
-          onPauseToggle={preview.actions.togglePause}
-          onReset={preview.actions.reset}
           onSkinChange={preview.actions.setSkin}
           onAlphaChange={preview.actions.setModelAlpha}
           onDebugToggle={preview.actions.toggleDebug}
@@ -141,7 +129,7 @@ function App() {
                 zIndex: 2,
                 top: { xs: 8, md: 10 },
                 left: { xs: 8, md: 10 },
-                right: { xs: 8, md: "auto" },
+                right: { xs: 124, md: "auto" },
                 flexWrap: "wrap",
               }}
             >
@@ -229,9 +217,8 @@ function App() {
                 sx={{
                   position: "absolute",
                   zIndex: 2,
-                  top: { xs: "auto", md: 10 },
-                  bottom: { xs: 8, md: "auto" },
-                  right: { xs: 8, md: 10 },
+                top: { xs: 8, md: 10 },
+                right: { xs: 8, md: 10 },
                   px: 1.25,
                   py: 0.75,
                   display: "flex",
@@ -274,22 +261,45 @@ function App() {
             ) : null}
           </Box>
 
-          <Box
-            component="footer"
-            sx={{
-              display: { xs: "none", md: "flex" },
-              justifyContent: "center",
-              alignItems: "center",
-              px: 1.5,
-              py: 1,
-              borderTop: 1,
-              borderColor: "divider",
-              bgcolor: "background.paper",
-            }}
-          >
-            <Typography variant="caption" color="text.secondary">
-              {t("common.footer_copyright", { year: footerYear, author: footerAuthor })}
-            </Typography>
+          <Box sx={{ position: "relative", flexShrink: 0 }}>
+            <PlaybackBar
+              activeModel={vm.activeModel}
+              animationTracks={vm.animationTracks}
+              activeTrackId={vm.activeTrackId}
+              speed={vm.speed}
+              mode={vm.mode}
+              paused={vm.paused}
+              subscribePlayback={preview.subscribePlayback}
+              getPlayback={preview.getPlayback}
+              onTrackSelect={preview.actions.selectAnimationTrack}
+              onTrackAnimation={preview.actions.setTrackAnimation}
+              onTrackMix={preview.actions.setTrackMix}
+              onAddTrack={preview.actions.addAnimationTrack}
+              onRemoveTrack={preview.actions.removeAnimationTrack}
+              onSpeedChange={preview.actions.changeSpeed}
+              onModeChange={preview.actions.setPlaybackMode}
+              onPauseToggle={preview.actions.togglePause}
+              onSeek={preview.actions.seekPlayback}
+              onSeekEnd={preview.actions.endSeekPlayback}
+              onReset={preview.actions.reset}
+            />
+            <Box
+              component="footer"
+              sx={{
+                display: { xs: "none", md: "flex" },
+                justifyContent: "center",
+                alignItems: "center",
+                px: 1.5,
+                py: 1,
+                borderTop: 1,
+                borderColor: "divider",
+                bgcolor: "background.paper",
+              }}
+            >
+              <Typography variant="caption" color="text.secondary">
+                {t("common.footer_copyright", { year: footerYear, author: footerAuthor })}
+              </Typography>
+            </Box>
           </Box>
         </Box>
 

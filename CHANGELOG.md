@@ -2,6 +2,12 @@
 
 Internal project log. Newest first.
 
+## 0.3.0 — 2026-12-02
+
+- Playback bar on the scene footer: scrub, pause, and resume
+- Tracks open from that bar
+- Bar stays inactive until an animation is selected
+
 ## 0.2.0 — 2026-11-23
 
 - Several animations from one skeleton, each on its own track

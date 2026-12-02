@@ -52,6 +52,7 @@ export const enMessages = {
   "notice.benchmark_started":
     "Benchmark started: {{count}} skeleton(s), {{seconds}}s.",
   "notice.benchmark_need_model": "Load a skeleton before starting a benchmark.",
+  "control.player_locked": "Select an animation first.",
 
   "control.assets": "Assets",
   "control.title": "Spine Preview",
@@ -85,6 +86,7 @@ export const enMessages = {
   "control.track_empty": "Empty",
   "control.track_additive": "Additive",
   "control.playback": "Playback",
+  "control.progress": "Progress",
   "control.play": "Play",
   "control.pause": "Pause",
   "control.reset": "Reset",

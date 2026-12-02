@@ -1,5 +1,5 @@
 import { MixBlend, Physics } from "@esotericsoftware/spine-core";
-import type { AnimationTrack, PlaybackMode, SpineModel, TrackMix } from "../types";
+import type { AnimationTrack, PlaybackMode, PlaybackProgress, SpineModel, TrackMix } from "../types";
 import { MAX_ANIMATION_TRACKS } from "../types";
 
 export interface PlaybackState {
@@ -21,6 +21,9 @@ export interface IAnimationController {
   addTrack(): boolean;
   removeTrack(trackId: string): void;
   togglePause(): void;
+  getProgress(): PlaybackProgress;
+  seek(time: number): void;
+  finishSeek(): void;
   reset(): void;
   setMode(mode: PlaybackMode): void;
   setSpeed(speed: number): void;
@@ -154,6 +157,41 @@ export class AnimationController implements IAnimationController {
     this.model.spine.state.timeScale = this.state.paused ? 0 : this.state.speed;
   }
 
+  public getProgress(): PlaybackProgress {
+    const entry = this.clockEntry();
+    const duration = entry?.animation?.duration ?? 0;
+    if (!entry || duration <= 0) {
+      return { time: 0, duration: 0 };
+    }
+    const time = Math.min(Math.max(entry.getAnimationTime(), 0), duration);
+    return { time, duration };
+  }
+
+  public seek(time: number): void {
+    if (!this.model) {
+      return;
+    }
+    const seconds = Math.max(0, time);
+    for (const entry of this.model.spine.state.tracks) {
+      if (!entry?.animation) {
+        continue;
+      }
+      const duration = entry.animation.duration;
+      entry.trackTime = duration > 0 ? Math.min(seconds, Math.max(0, duration - 0.0001)) : 0;
+      entry.animationLast = entry.getAnimationTime();
+    }
+    this.model.spine.state.timeScale = 0;
+    this.poseNow();
+  }
+
+  /** Restores playback after a scrub. Pause stays paused. */
+  public finishSeek(): void {
+    if (!this.model || this.state.paused) {
+      return;
+    }
+    this.model.spine.state.timeScale = this.state.speed;
+  }
+
   public reset(): void {
     if (!this.model || !this.trackList.some((track) => track.animation)) {
       return;
@@ -199,6 +237,20 @@ export class AnimationController implements IAnimationController {
 
   private loop(): boolean {
     return this.state.mode === "loop";
+  }
+
+  /** Timeline follows the selected track, or the first track that has an animation. */
+  private clockEntry() {
+    if (!this.model) {
+      return null;
+    }
+    const spineTracks = this.model.spine.state.tracks;
+    const activeIndex = this.trackList.findIndex((track) => track.id === this.activeTrackId);
+    const active = activeIndex >= 0 ? spineTracks[activeIndex] : null;
+    if (active?.animation && active.animation.duration > 0) {
+      return active;
+    }
+    return spineTracks.find((entry) => entry?.animation && entry.animation.duration > 0) ?? null;
   }
 
   private applyTrack(index: number): void {

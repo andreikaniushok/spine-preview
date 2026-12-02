@@ -54,6 +54,7 @@ export const ruMessages: Record<MessageKey, string> = {
   "notice.benchmark_started":
     "Бенчмарк запущен: {{count}} скелет(ов), {{seconds}} с.",
   "notice.benchmark_need_model": "Загрузите скелет перед запуском бенчмарка.",
+  "control.player_locked": "Сначала выберите анимацию.",
 
   "control.assets": "Ресурсы",
   "control.title": "Предпросмотр Spine",
@@ -87,6 +88,7 @@ export const ruMessages: Record<MessageKey, string> = {
   "control.track_empty": "Пусто",
   "control.track_additive": "Аддитивно",
   "control.playback": "Воспроизведение",
+  "control.progress": "Прогресс",
   "control.play": "Играть",
   "control.pause": "Пауза",
   "control.reset": "Сброс",
