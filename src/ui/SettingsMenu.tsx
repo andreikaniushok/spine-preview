@@ -118,7 +118,7 @@ export function SettingsMenu({ theme, onThemeChange }: SettingsMenuProps) {
                 <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
                   <Box
                     component="img"
-                    src="/logo.png"
+                    src={theme === "dark" ? "/logo-dark.png" : "/logo-light.png"}
                     alt=""
                     width={28}
                     height={28}

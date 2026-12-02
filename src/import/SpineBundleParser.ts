@@ -9,7 +9,7 @@ const SKELETON_EXTENSIONS = [".json", ".skel"];
  * Accepts `.atlas` and Windows/Spine export form `.atlas.txt`.
  */
 export class SpineBundleParser {
-  public static parseBundles(files: FileList): SpineAssetBundle[] {
+  public static parseBundles(files: Iterable<File>): SpineAssetBundle[] {
     const entries = Array.from(files);
     const skeletonFiles = entries.filter((file) =>
       SKELETON_EXTENSIONS.some((ext) => file.name.toLowerCase().endsWith(ext)),

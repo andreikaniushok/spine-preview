@@ -18,7 +18,7 @@ import type {
 } from "../types";
 import type { MessageKey } from "../i18n/messages";
 import type { MessageVars } from "../i18n/types";
-import { SpineBundleParser } from "../import";
+import { collectDroppedFiles, SpineBundleParser } from "../import";
 import { BenchmarkRunner, PerformanceMonitor } from "../metrics";
 import { PixiApp, SceneController } from "../pixi";
 import { AnimationController, SpineManager } from "../spine";
@@ -314,7 +314,8 @@ export function useSpinePreview() {
     [mode, speed, syncPlayback],
   );
 
-  const loadFiles = useCallback(async (files: FileList) => {
+  const loadFiles = useCallback(async (input: Iterable<File>) => {
+    const files = Array.from(input);
     const bundles = SpineBundleParser.parseBundles(files);
     const manager = spineManagerRef.current;
     const animation = animationRef.current;
@@ -354,6 +355,14 @@ export function useSpinePreview() {
       }
     }
   }, [activeModel, pushNotice, centerModelInCanvas, bindModel]);
+
+  const loadDataTransfer = useCallback(
+    async (dataTransfer: DataTransfer) => {
+      const files = await collectDroppedFiles(dataTransfer);
+      await loadFiles(files);
+    },
+    [loadFiles],
+  );
 
   const selectModel = useCallback((id: string) => {
     const manager = spineManagerRef.current;
@@ -587,6 +596,7 @@ export function useSpinePreview() {
       },
       actions: {
         loadFiles,
+        loadDataTransfer,
         selectModel,
         removeModel,
         playAnimation,
@@ -637,6 +647,7 @@ export function useSpinePreview() {
       subscribePlayback,
       getPlayback,
       loadFiles,
+      loadDataTransfer,
       selectModel,
       removeModel,
       playAnimation,

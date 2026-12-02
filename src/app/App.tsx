@@ -101,15 +101,14 @@ function App() {
             component="main"
             onDragOver={(event) => {
               event.preventDefault();
+              event.dataTransfer.dropEffect = "copy";
               setIsDraggingFiles(true);
             }}
             onDragLeave={() => setIsDraggingFiles(false)}
             onDrop={(event) => {
               event.preventDefault();
               setIsDraggingFiles(false);
-              if (event.dataTransfer.files.length > 0) {
-                void preview.actions.loadFiles(event.dataTransfer.files);
-              }
+              void preview.actions.loadDataTransfer(event.dataTransfer);
             }}
             sx={{
               position: "relative",
