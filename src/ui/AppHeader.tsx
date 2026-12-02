@@ -59,7 +59,7 @@ export function AppHeader({
         >
           <Box
             component="img"
-            src="/logo.png"
+            src={theme === "dark" ? "/logo-dark.png" : "/logo-light.png"}
             alt=""
             width={32}
             height={32}
