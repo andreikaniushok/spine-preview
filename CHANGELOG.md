@@ -2,6 +2,11 @@
 
 Internal project log. Newest first.
 
+## 0.3.2 — 2026-12-02
+
+- New logo for dark and light themes, without a background
+- Tab icon updated
+
 ## 0.3.1 — 2026-12-02
 
 - Dropping a folder loads the Spine files inside it
